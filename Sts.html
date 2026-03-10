@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STS Enumeration and Identification Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Source+Sans+Pro:wght@300;400;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #1e3a5f;
+            --secondary: #4a90a4;
+            --accent: #87ceeb;
+            --light: #e8f4f8;
+            --white: #ffffff;
+            --shadow: rgba(30, 58, 95, 0.15);
+            --success: #4caf50;
+            --error: #f44336;
+            --warning: #ff9800;
+        }
+        
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            background: linear-gradient(135deg, #e8f4f8 0%, #d4e9f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--primary);
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px 20px;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--accent), var(--secondary));
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: var(--secondary);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+        
+        .quiz-type-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .tab-btn {
+            padding: 12px 24px;
+            background: var(--white);
+            border: 2px solid var(--secondary);
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: var(--primary);
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border-color: transparent;
+        }
+        
+        .quiz-section {
+            display: none;
+        }
+        
+        .quiz-section.active {
+            display: block;
+        }
+        
+        .quiz-card {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .question-type-badge {
+            display: inline-block;
+            background: var(--warning);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+        
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--primary);
+        }
+        
+        .instruction {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: var(--light);
+            margin-bottom: 10px;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(74, 144, 164, 0.1);
+        }
+        
+        .enum-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .enum-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .enum-number {
+            font-weight: 700;
+            color: var(--secondary);
+            min-width: 30px;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(30, 58, 95, 0.3);
+            letter-spacing: 0.5px;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(30, 58, 95, 0.4);
+        }
+        
+        .results {
+            display: none;
+            background: var(--white);
+            border-radius: 20px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px var(--shadow);
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(74, 144, 164, 0.3);
+        }
+        
+        .score-number {
+            font-size: 3rem;
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .score-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .feedback {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .review-section {
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .review-item {
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 15px;
+            border-left: 5px solid;
+            background: var(--light);
+        }
+        
+        .review-item.correct {
+            border-left-color: var(--success);
+            background: #e8f5e9;
+        }
+        
+        .review-item.partial {
+            border-left-color: var(--warning);
+            background: #fff3e0;
+        }
+        
+        .review-item.incorrect {
+            border-left-color: var(--error);
+            background: #ffebee;
+        }
+        
+        .review-header {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-badge.correct {
+            background: var(--success);
+            color: white;
+        }
+        
+        .status-badge.partial {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .status-badge.incorrect {
+            background: var(--error);
+            color: white;
+        }
+        
+        .your-answer {
+            margin: 8px 0;
+            font-size: 0.95rem;
+        }
+        
+        .correct-answer {
+            color: var(--success);
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .wrong-answer {
+            color: var(--error);
+            text-decoration: line-through;
+        }
+        
+        .answer-list {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .answer-list li {
+            margin: 5px 0;
+            color: var(--primary);
+        }
+        
+        .retake-btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .retake-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 164, 0.4);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--accent));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.6rem;
+            }
+            
+            .quiz-card {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.05rem;
+            }
+            
+            .quiz-type-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 STS Enumeration & Identification</h1>
+            <p class="subtitle">Science, Technology, and Society - Written Exam Reviewer</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </header>
+
+        <div class="quiz-type-tabs">
+            <button class="tab-btn active" onclick="showSection('identification')">Identification</button>
+            <button class="tab-btn" onclick="showSection('enumeration')">Enumeration</button>
+        </div>
+
+        <!-- IDENTIFICATION SECTION -->
+        <div id="identification" class="quiz-section active">
+            <form id="identificationForm">
+                
+                <!-- ID 1 -->
+                <div class="quiz-card">
+                    <span class="question-number">1</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">He created the heliocentric model of the universe which placed the sun at the center, contradicting Aristotle's geocentric view.</p>
+                    <input type="text" class="text-input" name="id1" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 2 -->
+                <div class="quiz-card">
+                    <span class="question-number">2</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">He proposed the theory of evolution by natural selection, suggesting that animals and humans shared a common ancestry.</p>
+                    <input type="text" class="text-input" name="id2" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 3 -->
+                <div class="quiz-card">
+                    <span class="question-number">3</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">He created psychoanalysis, a theory of the human psyche and therapy for relief of its ills.</p>
+                    <input type="text" class="text-input" name="id3" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 4 -->
+                <div class="quiz-card">
+                    <span class="question-number">4</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">The first writing system developed by Sumerians using word pictures and triangular symbols curved on clay.</p>
+                    <input type="text" class="text-input" name="id4" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 5 -->
+                <div class="quiz-card">
+                    <span class="question-number">5</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">The process of heating dairy products to kill harmful microbes, invented by French biologist Louis Pasteur.</p>
+                    <input type="text" class="text-input" name="id5" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 6 -->
+                <div class="quiz-card">
+                    <span class="question-number">6</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">A Filipino invention that is an environment-friendly light source running on saltwater, designed by Aisa Mijeno.</p>
+                    <input type="text" class="text-input" name="id6" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 7 -->
+                <div class="quiz-card">
+                    <span class="question-number">7</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">The DOST program that capacitates Higher Education Institutions in regions to improve regional research.</p>
+                    <input type="text" class="text-input" name="id7" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 8 -->
+                <div class="quiz-card">
+                    <span class="question-number">8</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">According to Aristotle, this refers to the good life marked by happiness and excellence or flourishing.</p>
+                    <input type="text" class="text-input" name="id8" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 9 -->
+                <div class="quiz-card">
+                    <span class="question-number">9</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">The first law of robotics by Isaac Asimov states that a robot may not injure a human being or allow a human being to come to harm.</p>
+                    <input type="text" class="text-input" name="id9" placeholder="Type your answer here...">
+                </div>
+
+                <!-- ID 10 -->
+                <div class="quiz-card">
+                    <span class="question-number">10</span>
+                    <span class="question-type-badge">ID</span>
+                    <p class="question-text">The essay written by Bill Joy in 2000 warning that genetics, nanotech, and robotics threaten to make humans an endangered species.</p>
+                    <input type="text" class="text-input" name="id10" placeholder="Type your answer here...">
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Identification Answers 📋</button>
+            </form>
+        </div>
+
+        <!-- ENUMERATION SECTION -->
+        <div id="enumeration" class="quiz-section">
+            <form id="enumerationForm">
+
+                <!-- ENUM 1 -->
+                <div class="quiz-card">
+                    <span class="question-number">1</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the FOUR programs under DOST's Science for Change Program (S4CP).</p>
+                    <p class="instruction">Write 4 answers:</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum1_1" placeholder="Answer 1...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum1_2" placeholder="Answer 2...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum1_3" placeholder="Answer 3...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">4.</span>
+                            <input type="text" class="text-input" name="enum1_4" placeholder="Answer 4...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 2 -->
+                <div class="quiz-card">
+                    <span class="question-number">2</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the THREE archaeological periods of the Prehistoric Period.</p>
+                    <p class="instruction">Write 3 answers:</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum2_1" placeholder="Answer 1...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum2_2" placeholder="Answer 2...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum2_3" placeholder="Answer 3...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 3 -->
+                <div class="quiz-card">
+                    <span class="question-number">3</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the THREE intellectuals who contributed to the Scientific Revolution according to your reviewer.</p>
+                    <p class="instruction">Write 3 answers:</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum3_1" placeholder="Answer 1...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum3_2" placeholder="Answer 2...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum3_3" placeholder="Answer 3...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 4 -->
+                <div class="quiz-card">
+                    <span class="question-number">4</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the THREE periods of the Stone Age.</p>
+                    <p class="instruction">Write 3 answers:</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum4_1" placeholder="Answer 1...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum4_2" placeholder="Answer 2...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum4_3" placeholder="Answer 3...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 5 -->
+                <div class="quiz-card">
+                    <span class="question-number">5</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the FIVE strategic project areas under ASEAN Integration Requirements.</p>
+                    <p class="instruction">Write 5 answers:</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum5_1" placeholder="Answer 1...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum5_2" placeholder="Answer 2...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum5_3" placeholder="Answer 3...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">4.</span>
+                            <input type="text" class="text-input" name="enum5_4" placeholder="Answer 4...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">5.</span>
+                            <input type="text" class="text-input" name="enum5_5" placeholder="Answer 5...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 6 -->
+                <div class="quiz-card">
+                    <span class="question-number">6</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate Isaac Asimov's THREE Laws of Robotics.</p>
+                    <p class="instruction">Write 3 answers (summarize each law):</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum6_1" placeholder="First Law...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum6_2" placeholder="Second Law...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum6_3" placeholder="Third Law...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 7 -->
+                <div class="quiz-card">
+                    <span class="question-number">7</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the FOUR Key Concepts in Aristotle's view of the Good Life.</p>
+                    <p class="instruction">Write 4 answers:</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum7_1" placeholder="Answer 1...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum7_2" placeholder="Answer 2...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum7_3" placeholder="Answer 3...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">4.</span>
+                            <input type="text" class="text-input" name="enum7_4" placeholder="Answer 4...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ENUM 8 -->
+                <div class="quiz-card">
+                    <span class="question-number">8</span>
+                    <span class="question-type-badge">ENUM</span>
+                    <p class="question-text">Enumerate the THREE ancient civilizations mentioned in Lesson 1 (Sumerian, Babylonian, and Egyptian) and their famous inventions/contributions.</p>
+                    <p class="instruction">Write 3 answers (Civilization - Invention):</p>
+                    <div class="enum-inputs">
+                        <div class="enum-row">
+                            <span class="enum-number">1.</span>
+                            <input type="text" class="text-input" name="enum8_1" placeholder="e.g., Egyptians - Papyrus...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">2.</span>
+                            <input type="text" class="text-input" name="enum8_2" placeholder="e.g., Sumerians - Cuneiform...">
+                        </div>
+                        <div class="enum-row">
+                            <span class="enum-number">3.</span>
+                            <input type="text" class="text-input" name="enum8_3" placeholder="e.g., Babylonians - Hanging Gardens...">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Enumeration Answers 📋</button>
+            </form>
+        </div>
+
+        <!-- RESULTS SECTION -->
+        <div class="results" id="results">
+            <div class="score-circle">
+                <span class="score-number" id="scoreNum">0</span>
+                <span class="score-label" id="scoreLabel">/ 10</span>
+            </div>
+            <p class="feedback" id="feedback">Great effort!</p>
+            
+            <div class="review-section" id="reviewSection">
+                <h3 style="margin-bottom: 20px; color: var(--primary); text-align: center;">Detailed Review</h3>
+            </div>
+            
+            <button onclick="retakeQuiz()" class="retake-btn">🔄 Retake Quiz</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSection = 'identification';
+        
+        function showSection(section) {
+            currentSection = section;
+            document.querySelectorAll('.quiz-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            
+            document.getElementById(section).classList.add('active');
+            event.target.classList.add('active');
+            
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            let answered = 0;
+            let total = 0;
+            
+            if (currentSection === 'identification') {
+                for (let i = 1; i <= 10; i++) {
+                    const input = document.querySelector(`input[name="id${i}"]`);
+                    if (input && input.value.trim() !== '') answered++;
+                    total = 10;
+                }
+            } else {
+                const enumInputs = document.querySelectorAll('#enumeration input');
+                enumInputs.forEach(input => {
+                    if (input.value.trim() !== '') answered++;
+                });
+                total = enumInputs.length;
+            }
+            
+            progressBar.style.width = total > 0 ? (answered / total * 100) + '%' : '0%';
+        }
+        
+        document.querySelectorAll('input[type="text"]').forEach(input => {
+            input.addEventListener('input', updateProgress);
+        });
+        
+        // Identification Answer Key
+        const idAnswers = {
+            id1: { answer: ['nicolaus copernicus', 'copernicus'], explanation: 'Nicolaus Copernicus (1473-1543) created the heliocentric model.' },
+            id2: { answer: ['charles darwin', 'darwin', 'charles robert darwin'], explanation: 'Charles Darwin proposed the theory of evolution by natural selection.' },
+            id3: { answer: ['sigmund freud', 'freud'], explanation: 'Sigmund Freud created psychoanalysis.' },
+            id4: { answer: ['cuneiform'], explanation: 'Cuneiform was the first writing system using word pictures and triangular symbols.' },
+            id5: { answer: ['pasteurization'], explanation: 'Pasteurization is the process of heating dairy products to kill harmful microbes.' },
+            id6: { answer: ['salt lamp', 'salternative lighting', 'salt'], explanation: 'SALT Lamp (Sustainable Alternative Lighting) runs on saltwater.' },
+            id7: { answer: ['nicer', 'nicer program', 'niche centers in the regions for r&d'], explanation: 'NICER (Niche Centers in the Regions for R&D) capacitates HEIs in regions.' },
+            id8: { answer: ['eudaimonia', 'eudaimonia'], explanation: 'Eudaimonia refers to the good life marked by happiness and excellence.' },
+            id9: { answer: ['first law', '1st law', 'asimov first law'], explanation: 'First Law: A robot may not injure a human being or allow a human to come to harm.' },
+            id10: { answer: ['why the future does not need us', 'why the future does not need us'], explanation: 'Bill Joy wrote "Why the Future Does Not Need Us" warning about GNR technologies.' }
+        };
+        
+        // Enumeration Answer Key
+        const enumAnswers = {
+            enum1: { 
+                answers: ['nicer', 'rdlead', 'cradle', 'bist'],
+                fullAnswers: ['NICER (Niche Centers in the Regions for R&D)', 'RDLead (R&D Leadership)', 'CRADLE (Collaborative R&D to Leverage Philippine Economy)', 'BIST (Business Innovation through S&T)'],
+                explanation: 'Four S4CP programs: NICER, RDLead, CRADLE, BIST'
+            },
+            enum2: {
+                answers: ['stone age', 'bronze age', 'iron age'],
+                fullAnswers: ['Stone Age', 'Bronze Age', 'Iron Age'],
+                explanation: 'Three prehistoric periods: Stone Age, Bronze Age, Iron Age'
+            },
+            enum3: {
+                answers: ['copernicus', 'darwin', 'freud', 'nicolaus copernicus', 'charles darwin', 'sigmund freud'],
+                fullAnswers: ['Nicolaus Copernicus', 'Charles Darwin', 'Sigmund Freud'],
+                explanation: 'Three intellectuals: Copernicus (Heliocentrism), Darwin (Natural Selection), Freud (Psychoanalysis)'
+            },
+            enum4: {
+                answers: ['paleolithic', 'mesolithic', 'neolithic', 'old stone age', 'middle stone age', 'new stone age'],
+                fullAnswers: ['Paleolithic (Old Stone Age)', 'Mesolithic (Middle Stone Age)', 'Neolithic (New Stone Age)'],
+                explanation: 'Three Stone Age periods: Paleolithic, Mesolithic, Neolithic'
+            },
+            enum5: {
+                answers: ['renewable energy', 's&t for industry', 'faster internet', 'food production', 'climate change'],
+                fullAnswers: ['Renewable energy', 'S&T for industry development', 'Faster and cheaper internet', 'Increased food production', 'Climate change adaptation'],
+                explanation: 'Five ASEAN strategic areas: Renewable energy, S&T for industry, Internet, Food production, Climate change adaptation'
+            },
+            enum6: {
+                answers: ['first law', 'second law', 'third law', '1st law', '2nd law', '3rd law'],
+                fullAnswers: ['First Law: Do not harm humans', 'Second Law: Obey human orders', 'Third Law: Protect own existence'],
+                explanation: 'Three Laws: 1) Do not harm humans, 2) Obey orders, 3) Protect existence'
+            },
+            enum7: {
+                answers: ['eudaimonia', 'happiness', 'virtue', 'rational faculties', 'good life'],
+                fullAnswers: ['Eudaimonia (flourishing)', 'Happiness', 'Virtue', 'Rational faculties'],
+                explanation: 'Aristotle\'s key concepts: Eudaimonia, Happiness, Virtue, Rational faculties'
+            },
+            enum8: {
+                answers: ['sumerian', 'babylonian', 'egyptian', 'sumerians', 'babylonians', 'egyptians'],
+                fullAnswers: ['Sumerians - Cuneiform, Wheel, Plow', 'Babylonians - Hanging Gardens', 'Egyptians - Papyrus, Hieroglyphics'],
+                explanation: 'Three civilizations: Sumerians (Cuneiform), Babylonians (Hanging Gardens), Egyptians (Papyrus)'
+            }
+        };
+        
+        // Handle Identification Submit
+        document.getElementById('identificationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            checkIdentification();
+        });
+        
+        // Handle Enumeration Submit
+        document.getElementById('enumerationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            checkEnumeration();
+        });
+        
+        function checkIdentification() {
+            let score = 0;
+            let reviewHTML = '';
+            
+            for (let i = 1; i <= 10; i++) {
+                const qName = 'id' + i;
+                const userInput = document.querySelector(`input[name="${qName}"]`).value.trim().toLowerCase();
+                const correctAnswers = idAnswers[qName].answer;
+                const isCorrect = correctAnswers.some(ans => userInput.includes(ans));
+                
+                if (isCorrect) score++;
+                
+                const questionText = document.querySelector(`input[name="${qName}"]`).closest('.quiz-card').querySelector('.question-text').textContent;
+                
+                reviewHTML += `
+                    <div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+                        <div class="review-header">
+                            <span>Question ${i}</span>
+                            <span class="status-badge ${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? '✓ Correct' : '✗ Incorrect'}</span>
+                        </div>
+                        <p style="margin-bottom: 10px; color: #555;">${questionText}</p>
+                        <div class="your-answer">
+                            <strong>Your Answer:</strong> <span class="${isCorrect ? '' : 'wrong-answer'}">${userInput || '(No answer)'}</span>
+                        </div>
+                        ${!isCorrect ? `
+                            <div class="correct-answer">
+                                <strong>Correct Answer:</strong> ${correctAnswers[0]}
+                            </div>
+                            <div style="margin-top: 8px; font-size: 0.9rem; color: #666; font-style: italic;">
+                                💡 ${idAnswers[qName].explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            showResults(score, 10, reviewHTML, 'Identification');
+        }
+        
+        function checkEnumeration() {
+            let totalScore = 0;
+            let maxScore = 0;
+            let reviewHTML = '';
+            
+            // Check each enumeration question
+            for (let q = 1; q <= 8; q++) {
+                const enumKey = 'enum' + q;
+                const answers = enumAnswers[enumKey].answers;
+                const fullAnswers = enumAnswers[enumKey].fullAnswers;
+                const questionCard = document.querySelector(`input[name="enum${q}_1"]`).closest('.quiz-card');
+                const questionText = questionCard.querySelector('.question-text').textContent;
+                
+                let correctCount = 0;
+                let userAnswers = [];
+                
+                // Check each input for this question
+                for (let i = 1; i <= fullAnswers.length; i++) {
+                    const inputName = `enum${q}_${i}`;
+                    const userInput = document.querySelector(`input[name="${inputName}"]`).value.trim().toLowerCase();
+                    userAnswers.push(userInput || '(No answer)');
+                    
+                    if (userInput) {
+                        // Check if answer matches any acceptable answer
+                        const isMatch = answers.some(ans => userInput.includes(ans));
+                        if (isMatch) correctCount++;
+                    }
+                }
+                
+                totalScore += correctCount;
+                maxScore += fullAnswers.length;
+                
+                const isFullyCorrect = correctCount === fullAnswers.length;
+                const isPartial = correctCount > 0 && correctCount < fullAnswers.length;
+                
+                reviewHTML += `
+                    <div class="review-item ${isFullyCorrect ? 'correct' : isPartial ? 'partial' : 'incorrect'}">
+                        <div class="review-header">
+                            <span>Question ${q}</span>
+                            <span class="status-badge ${isFullyCorrect ? 'correct' : isPartial ? 'partial' : 'incorrect'}">
+                                ${correctCount}/${fullAnswers.length} Correct
+                            </span>
+                        </div>
+                        <p style="margin-bottom: 10px; color: #555;">${questionText}</p>
+                        <div class="your-answer">
+                            <strong>Your Answers:</strong>
+                            <ol class="answer-list">
+                                ${userAnswers.map(ans => `<li>${ans}</li>`).join('')}
+                            </ol>
+                        </div>
+                        <div class="correct-answer">
+                            <strong>Correct Answers:</strong>
+                            <ol class="answer-list">
+                                ${fullAnswers.map(ans => `<li>${ans}</li>`).join('')}
+                            </ol>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 0.9rem; color: #666; font-style: italic;">
+                            💡 ${enumAnswers[enumKey].explanation}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            showResults(totalScore, maxScore, reviewHTML, 'Enumeration');
+        }
+        
+        function showResults(score, maxScore, reviewHTML, type) {
+            document.getElementById('scoreNum').textContent = score;
+            document.getElementById('scoreLabel').textContent = `/ ${maxScore}`;
+            
+            let percentage = (score / maxScore) * 100;
+            let feedback = '';
+            
+            if (percentage === 100) feedback = `Perfect Score! You mastered ${type}! 🏆🌟`;
+            else if (percentage >= 90) feedback = `Excellent! Outstanding ${type} skills! ⭐⭐`;
+            else if (percentage >= 80) feedback = `Great job! Very good ${type}! 👏`;
+            else if (percentage >= 70) feedback = `Good work! Solid ${type} knowledge! 📚✅`;
+            else if (percentage >= 60) feedback = `Passed! Keep practicing ${type}! 💪📖`;
+            else if (percentage >= 50) feedback = `Almost there! More ${type} practice needed! 📚🔍`;
+            else feedback = `Keep studying! Review the ${type} material! 🌱📚`;
+            
+            document.getElementById('feedback').innerHTML = `${feedback}<br><small style="font-size: 0.8rem; color: #666;">You scored ${percentage.toFixed(1)}%</small>`;
+            document.getElementById('reviewSection').innerHTML = '<h3 style="margin-bottom: 20px; color: var(--primary); text-align: center;">Detailed Review</h3>' + reviewHTML;
+            
+            document.querySelector('.quiz-type-tabs').style.display = 'none';
+            document.getElementById('identification').style.display = 'none';
+            document.getElementById('enumeration').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            document.querySelector('header').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function retakeQuiz() {
+            document.getElementById('identificationForm').reset();
+            document.getElementById('enumerationForm').reset();
+            document.getElementById('progressBar').style.width = '0%';
+            
+            document.getElementById('results').style.display = 'none';
+            document.querySelector('.quiz-type-tabs').style.display = 'flex';
+            
+            // Show current section
+            if (currentSection === 'identification') {
+                document.getElementById('identification').style.display = 'block';
+                document.getElementById('enumeration').style.display = 'none';
+            } else {
+                document.getElementById('identification').style.display = 'none';
+                document.getElementById('enumeration').style.display = 'block';
+            }
+            
+            document.querySelector('header').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
